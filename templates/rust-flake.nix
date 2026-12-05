@@ -23,14 +23,13 @@
 
       devShells.default =
         let
-          rustToolchain = pkgs.rust-bin.stable.latest.default.override {
+          rustToolchain = pkgs.rust-bin."CHANNEL (stable|beta|nightly)"."VERSION (e.g. `1.100.0`)".default.override {
             extensions = [ "rust-src" ];
           };
         in
         pkgs.mkShell {
           RUST_SRC_PATH = "${rustToolchain}/lib/rustlib/src/rust/library";
-          packages = [ rustToolchain ] ++ (with pkgs; [
-          ]);
+          packages = [ rustToolchain ];
         };
     };
   };

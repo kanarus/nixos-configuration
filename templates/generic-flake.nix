@@ -13,8 +13,7 @@
     systems = import systems;
     perSystem = { pkgs, ... }: {
       devShells.default = pkgs.mkShell {
-        packages = with pkgs; [
-        ];
+        packages = [];
       };
     };
   };
