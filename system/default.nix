@@ -156,7 +156,7 @@
     clean = {
       enable = true;
       dates = "weekly";
-      extraArgs = "--keep 5 --keep-since 7d --keep-one --optimise";
+      extraArgs = "--keep 7 --keep-one --optimise";
     };
   };
 }
