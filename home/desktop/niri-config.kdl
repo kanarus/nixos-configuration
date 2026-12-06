@@ -57,6 +57,7 @@ binds {
 	Mod+Up           { focus-window-or-workspace-up; }
 	Mod+Down         { focus-window-or-workspace-down; }
 	Mod+Return       { maximize-column; }
+	Mod+Alt+Return   { fullscreen-window; }
 	Mod+Alt+Left     { move-column-left-or-to-monitor-left; }
 	Mod+Alt+Right    { move-column-right-or-to-monitor-right; }
 	Mod+Alt+Up       { move-window-up-or-to-workspace-up; }
