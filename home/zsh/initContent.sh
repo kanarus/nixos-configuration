@@ -1,6 +1,6 @@
 setopt INTERACTIVE_COMMENTS
 
-export WORDCHARS='!#$^-'
+export WORDCHARS='!#$^'
 
 # bind Ctrl-Backspace to `backward-kill-word` (same as Ctrl-w)
 bindkey "^H" backward-kill-word
@@ -39,6 +39,9 @@ export PS1='%F{69}[%n%F{63}@%m%F{69}:%~]$(maybe_git_branch)%f '
 
 # aliases
 alias la='ls -alh --group-directories-first'
+alias grep='grep --color=auto -n'
+alias ag='agy'
+alias :x='exit'
 function merged () {
   to="${1:-main}"
   from=$(git branch --show-current)
@@ -55,7 +58,7 @@ abbreviations=(
   "push" "git push"
   "ed"   "echo 'use flake' > .envrc && direnv allow"
   "edp"  "echo 'use flake path:.' > .envrc && direnv allow"
-  "n"    "nvim ."
+  "nv"   "nvim ."
 )
 function expand_abbreviation() {
   local MATCH
