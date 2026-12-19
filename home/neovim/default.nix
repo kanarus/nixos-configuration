@@ -71,7 +71,7 @@ let
         echo "ag2o: $exe not found; run 'nix run .#x -- setup && nix run .#x -- build' in $root (or AG2O_ROOT)" >&2
         exit 1
       fi
-      case "$1:$2" in
+      case "''${1-}:''${2-}" in
         build:object)
           cmd="$1"; subcmd="$2"; shift 2
           exec "$exe" "$cmd" "$subcmd" --include "$stdlib" "$@"
