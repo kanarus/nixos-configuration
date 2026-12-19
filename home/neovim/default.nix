@@ -66,11 +66,24 @@ let
     text = ''
       root="''${AG2O_ROOT:-$HOME/.cache/agda-oxide}"
       exe="$root/_build/default/agda-oxide/bin/ag2o.exe"
+      stdlib="$root/.x/fixtures/git/standard_library/src"
       if [ ! -x "$exe" ]; then
         echo "ag2o: $exe not found; run 'nix run .#x -- setup && nix run .#x -- build' in $root (or AG2O_ROOT)" >&2
         exit 1
       fi
-      exec "$exe" "$@"
+      case "$1:$2" in
+        build:object)
+          cmd="$1"; subcmd="$2"; shift 2
+          exec "$exe" "$cmd" "$subcmd" --include "$stdlib" "$@"
+          ;;
+        build:* | check:* | run:* | lsp:*)
+          cmd="$1"; shift 1
+          exec "$exe" "$cmd"           --include "$stdlib" "$@"
+          ;;
+        *)
+          exec "$exe" "$@"
+          ;;
+      esac
     '';
   });
 in
