@@ -61,9 +61,21 @@ let
       };
     in
     lib.strings.trim (builtins.readFile "${leanAbbreviations}/LuaTable");
+  ag2o = (pkgs.writeShellApplication {
+    name = "ag2o";
+    text = ''
+      root="''${AG2O_ROOT:-$HOME/.cache/agda-oxide}"
+      exe="$root/_build/default/agda-oxide/bin/ag2o.exe"
+      if [ ! -x "$exe" ]; then
+        echo "ag2o: $exe not found; run 'nix run .#x -- setup && nix run .#x -- build' in $root (or AG2O_ROOT)" >&2
+        exit 1
+      fi
+      exec "$exe" "$@"
+    '';
+  });
 in
 let
-  lsps = with pkgs; [
+  lspPackages = (with pkgs; [
     bash-language-server
     clang-tools
     gopls
@@ -74,9 +86,12 @@ let
     rust-analyzer
     vtsls
     tinymist
+  ]) ++ [
+    ag2o
   ];
   nvimTreesitter = (pkgs.vimPlugins.nvim-treesitter.withPlugins (
     nt: (with nt; [
+      agda
       bash
       c
       go
@@ -89,7 +104,6 @@ let
       toml
       typescript
       typst
-      agda
     ]) ++ (with pkgs.tree-sitter-grammars; [
       tree-sitter-lean
     ])
@@ -127,7 +141,7 @@ in
       defaultEditor = true;
       withRuby = false;
       withPython3 = false;
-      extraPackages = lsps;
+      extraPackages = lspPackages;
       plugins = [pkgs.vimPlugins.lazy-nvim];
       initLua = builtins.replaceStrings
         ["{{pluginsDir}}" "UNICODE_ABBREVIATIONS = {}"]

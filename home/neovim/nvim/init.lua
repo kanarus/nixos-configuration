@@ -95,20 +95,30 @@ vim.api.nvim_create_autocmd("User", {
 -- extension-to-filetype mapping for unsupported-by-default languages
 vim.filetype.add({
   extension = {
+    agda = "agda",
     lean = "lean",
     typ  = "typst",
     kdl  = "kdl",
   }
 })
 -- lsp servers for unsupported-by-default languages
-vim.lsp.config("lean", {
-  cmd = { "lean", "--server" },
+vim.lsp.config("ag2o lsp", {
+  filetypes = { "agda" },
+  cmd = { "ag2o", "lsp" },
+})
+vim.lsp.config("lean --server", {
   filetypes = { "lean" },
+  cmd = { "lean", "--server" },
 })
 vim.lsp.config("tinymist", {
-  cmd = { "tinymist" },
   filetypes = { "typst" },
+  cmd = { "tinymist" },
 })
+
+local FiletypesNeedingUnicodeAbbreviations = {
+  "agda",
+  "lean",
+}
 
 local NonOilBufReadPreAugroup = vim.api.nvim_create_augroup("NonOilBufReadPre", { clear = true })
 vim.api.nvim_create_autocmd("BufReadPre", {
@@ -180,6 +190,16 @@ vim.opt.shiftwidth = 2
 vim.opt.wrap = false
 vim.opt.linebreak = false
 
+---detect if it's in abbreviation or not
+---@return boolean
+local function in_backslash_abbrev()
+  if not vim.tbl_contains(FiletypesNeedingUnicodeAbbreviations, vim.bo.filetype) then
+    return false
+  end
+  local col = vim.api.nvim_win_get_cursor(0)[2]
+  return vim.api.nvim_get_current_line():sub(1, col):find("\\%S*$") ~= nil
+end
+
 require("lazy").setup({
   {
     "saghen/blink.cmp",
@@ -187,6 +207,28 @@ require("lazy").setup({
     dependencies = { "L3MON4D3/LuaSnip" },
     opts = {
       sources = {
+        per_filetype = (function()
+          local per_filetype = {}
+          for _, ft in ipairs(FiletypesNeedingUnicodeAbbreviations) do
+            per_filetype[ft] = function ()
+              return in_backslash_abbrev() and { "snippets" } or { inherit_defaults = true }
+            end
+          end
+          return per_filetype
+        end)(),
+        providers = {
+          snippets = {
+            override = {
+              get_trigger_characters = function(self)
+                local chars = self.get_trigger_characters and self:get_trigger_characters() or {}
+                if in_backslash_abbrev() then
+                  chars = vim.list_extend(vim.list_slice(chars), vim.split([[!"#$%&'()*+,./:;<=>?@[\]^`{|}~]], ""))
+                end
+                return chars
+              end,
+            },
+          },
+        },
         default = function()
           local sources = {}
           if lsp_is_attached_for_current_buffer() then
@@ -227,10 +269,11 @@ require("lazy").setup({
   {
     "L3MON4D3/LuaSnip",
     event = { "InsertEnter", "CmdlineEnter" },
+    ft = FiletypesNeedingUnicodeAbbreviations,
     config = function()
       vim.api.nvim_create_autocmd("FileType", {
         group = vim.api.nvim_create_augroup("UnicodeAbbreviations", { clear = true }),
-        pattern = { "lean", "agda" },
+        pattern = FiletypesNeedingUnicodeAbbreviations,
         once = true,
         callback = function()
           local ls = require("luasnip")
@@ -249,8 +292,9 @@ require("lazy").setup({
               { ls.text_node(symbol) }
             ))
           end
-          ls.add_snippets("lean", snippets)
-          ls.add_snippets("agda", snippets)
+          for _, ft in ipairs(FiletypesNeedingUnicodeAbbreviations) do
+            ls.add_snippets(ft, snippets)
+          end
         end
       })
     end
@@ -357,6 +401,9 @@ require("lazy").setup({
       ---@type LanguageConfig[]
       local languageconfigs = {
         {
+          lspconfigname = "ag2o lsp",
+        },
+        {
           lspconfigname = "bashls",
         },
         {
@@ -371,7 +418,7 @@ require("lazy").setup({
           lspconfigname = "hls",
         },
         {
-          lspconfigname = "lean",
+          lspconfigname = "lean --server",
         },
         {
           lspconfigname = "lua_ls",
