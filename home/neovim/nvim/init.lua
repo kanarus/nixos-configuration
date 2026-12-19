@@ -1,3 +1,31 @@
+-- extension-to-filetype mapping for unsupported-by-default languages
+vim.filetype.add({
+  extension = {
+    agda = "agda",
+    lean = "lean",
+    typ  = "typst",
+    kdl  = "kdl",
+  }
+})
+-- lsp servers for unsupported-by-default languages
+vim.lsp.config("ag2o lsp", {
+  filetypes = { "agda" },
+  cmd = { "ag2o", "lsp" },
+})
+vim.lsp.config("lean --server", {
+  filetypes = { "lean" },
+  cmd = { "lean", "--server" },
+})
+vim.lsp.config("tinymist", {
+  filetypes = { "typst" },
+  cmd = { "tinymist" },
+})
+
+local FiletypesNeedingUnicodeAbbreviations = {
+  "agda",
+  "lean",
+}
+
 ---@return boolean
 local function lsp_is_attached_for_current_buffer()
   return #(vim.lsp.get_clients({ bufnr = 0 })) > 0
@@ -5,6 +33,16 @@ end
 
 local function ime_turn_off()
   os.execute("fcitx5-remote -s keyboard-us")
+end
+
+---detect if it's in abbreviation or not
+---@return boolean
+local function in_backslash_abbrev()
+  if not vim.tbl_contains(FiletypesNeedingUnicodeAbbreviations, vim.bo.filetype) then
+    return false
+  end
+  local col = vim.api.nvim_win_get_cursor(0)[2]
+  return vim.api.nvim_get_current_line():sub(1, col):find("\\%S*$") ~= nil
 end
 
 ---@param str string
@@ -92,34 +130,6 @@ vim.api.nvim_create_autocmd("User", {
   end
 })
 
--- extension-to-filetype mapping for unsupported-by-default languages
-vim.filetype.add({
-  extension = {
-    agda = "agda",
-    lean = "lean",
-    typ  = "typst",
-    kdl  = "kdl",
-  }
-})
--- lsp servers for unsupported-by-default languages
-vim.lsp.config("ag2o lsp", {
-  filetypes = { "agda" },
-  cmd = { "ag2o", "lsp" },
-})
-vim.lsp.config("lean --server", {
-  filetypes = { "lean" },
-  cmd = { "lean", "--server" },
-})
-vim.lsp.config("tinymist", {
-  filetypes = { "typst" },
-  cmd = { "tinymist" },
-})
-
-local FiletypesNeedingUnicodeAbbreviations = {
-  "agda",
-  "lean",
-}
-
 local NonOilBufReadPreAugroup = vim.api.nvim_create_augroup("NonOilBufReadPre", { clear = true })
 vim.api.nvim_create_autocmd("BufReadPre", {
   group = NonOilBufReadPreAugroup,
@@ -190,14 +200,11 @@ vim.opt.shiftwidth = 2
 vim.opt.wrap = false
 vim.opt.linebreak = false
 
----detect if it's in abbreviation or not
----@return boolean
-local function in_backslash_abbrev()
-  if not vim.tbl_contains(FiletypesNeedingUnicodeAbbreviations, vim.bo.filetype) then
-    return false
-  end
-  local col = vim.api.nvim_win_get_cursor(0)[2]
-  return vim.api.nvim_get_current_line():sub(1, col):find("\\%S*$") ~= nil
+local lsplog_path = vim.fs.joinpath(vim.fn.stdpath("log"), "lsp.log")
+local real_lsplog = "/tmp/nvim-lsp.log"
+if vim.uv.fs_readlink(lsplog_path) ~= real_lsplog then
+  os.remove(lsplog_path)
+  vim.uv.fs_symlink(real_lsplog, lsplog_path)
 end
 
 require("lazy").setup({
