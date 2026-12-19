@@ -2,16 +2,11 @@
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
     flake-parts.url = "github:hercules-ci/flake-parts";
-    systems.url = "github:nix-systems/default";
   };
 
-  outputs = inputs@{
-    flake-parts,
-    systems,
-    ...
-  }: flake-parts.lib.mkFlake { inherit inputs; } {
-    systems = import systems;
-    perSystem = { pkgs, ... }: {
+  outputs = inputs: inputs.flake-parts.lib.mkFlake { inherit inputs; } {
+    systems = [ "aarch64-darwin" "aarch64-linux" "x86_64-linux" ];
+    perSystem = { pkgs, inputs', ... }: {
       devShells.default = pkgs.mkShell {
         packages = [];
       };

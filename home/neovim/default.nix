@@ -89,6 +89,7 @@ let
       toml
       typescript
       typst
+      agda
     ]) ++ (with pkgs.tree-sitter-grammars; [
       tree-sitter-lean
     ])
@@ -129,8 +130,8 @@ in
       extraPackages = lsps;
       plugins = [pkgs.vimPlugins.lazy-nvim];
       initLua = builtins.replaceStrings
-        ["{{pluginsDir}}" "LEAN_ABBREVIATIONS = {}"]
-        ["${pluginsDir}"  "LEAN_ABBREVIATIONS = ${leanAbbreviationsLuaTable}"]
+        ["{{pluginsDir}}" "UNICODE_ABBREVIATIONS = {}"]
+        ["${pluginsDir}"  "UNICODE_ABBREVIATIONS = ${leanAbbreviationsLuaTable}"]
         (builtins.readFile ./nvim/init.lua);
     };
 

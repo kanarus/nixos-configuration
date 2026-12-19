@@ -229,8 +229,8 @@ require("lazy").setup({
     event = { "InsertEnter", "CmdlineEnter" },
     config = function()
       vim.api.nvim_create_autocmd("FileType", {
-        group = vim.api.nvim_create_augroup("LeanAbbreviations", { clear = true }),
-        pattern = { "lean" },
+        group = vim.api.nvim_create_augroup("UnicodeAbbreviations", { clear = true }),
+        pattern = { "lean", "agda" },
         once = true,
         callback = function()
           local ls = require("luasnip")
@@ -240,16 +240,17 @@ require("lazy").setup({
           })
 
           ---@type table<string, string>
-          LEAN_ABBREVIATIONS = {} -- replaced by nixos-configuration/home/neovim/default.nix
+          UNICODE_ABBREVIATIONS = {} -- replaced by nixos-configuration/home/neovim/default.nix
 
           local snippets = {}
-          for trigger, symbol in pairs(LEAN_ABBREVIATIONS) do
+          for trigger, symbol in pairs(UNICODE_ABBREVIATIONS) do
             table.insert(snippets, ls.snippet(
               { trig = trigger, desc = symbol },
               { ls.text_node(symbol) }
             ))
           end
           ls.add_snippets("lean", snippets)
+          ls.add_snippets("agda", snippets)
         end
       })
     end
