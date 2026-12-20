@@ -40,6 +40,7 @@ in
 
   home.file = {
     "${config.xdg.configHome}/niri/config.kdl".source = ./niri-config.kdl;
+    "${config.xdg.configHome}/niri/sleepcontrol.sh".source = ./sleepcontrol.sh;
     "${config.xdg.configHome}/waybar/style.css".source = ./waybar-style.css;
     "${config.xdg.configHome}/waybar/config.jsonc".source = ./waybar-config.jsonc;
     "${config.xdg.dataHome}/wallpaper/default.png".source = ../../assets/nix-wallpaper-gear.png;
