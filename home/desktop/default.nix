@@ -95,20 +95,6 @@ in
     };
   };
 
-  systemd.services."sleepcontrol" = {
-    description = "Sleep controller working with swaylock";
-    wantedBy = [ "default.target" ];
-    serviceConfig = {
-      Type = "simple";
-      Restart = "on-failure";
-      ExecStart = ''
-        swayidle -w \
-          before-sleep "${pkgs.bash}/bin/bash ${config.xdg.configHome}/niri/sleepcontrol.sh 'pre'" \
-          after-resume "timeout -sKILL 1m ${pkgs.bash}/bin/bash ${config.xdg.configHome}/niri/sleepcontrol.sh 'post'"
-      '';
-    };
-  };
-
   services.mako = {
     enable = true;
     settings = {
