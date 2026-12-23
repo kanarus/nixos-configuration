@@ -42,7 +42,7 @@ hotkey-overlay {
 spawn-at-startup "waybar"
 spawn-at-startup "niri" "msg" "action" "move-workspace-to-monitor-next" // does nothing if not exists
 spawn-sh-at-startup "swaybg -i ~/.local/share/wallpaper/default.png -m fill"
-spawn-sh-at-startup "swayidle -w before-sleep \"~/.config/niri/sleepcontrol.sh 'pre'\" after-resume \"timeout -sKILL 1m ~/.config/niri/sleepcontrol.sh 'post'\""
+spawn-sh-at-startup "swayidle -w before-sleep \"$HOME/.config/niri/sleepcontrol.sh 'pre'\" after-resume \"timeout -sKILL 1m $HOME/.config/niri/sleepcontrol.sh 'post'\""
 
 binds {
 	Print            { screenshot; }
