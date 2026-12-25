@@ -1,9 +1,9 @@
 setopt INTERACTIVE_COMMENTS
 
-export WORDCHARS='!#$^'
+export WORDCHARS='!#$^-'
 autoload -Uz select-word-style
 select-word-style default
-zstyle ':zle:*' word-chars " -_;@#/"
+zstyle ':zle:*' word-chars " _;@#/"
 zstyle ':zle:*' word-style unspecified
 
 # bind Ctrl-Backspace to `backward-kill-word` (same as Ctrl-w)
