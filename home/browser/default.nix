@@ -1,7 +1,7 @@
 { pkgs, config, ... }:
 {
   home.packages = [
-    pkgs.google-chrome
+    # pkgs.google-chrome
   ];
 
   programs.firefox = {
