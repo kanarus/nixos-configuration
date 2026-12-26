@@ -3,6 +3,7 @@ vim.filetype.add({
   extension = {
     agda = "agda",
     lean = "lean",
+    lyr  = "lyren",
     typ  = "typst",
     kdl  = "kdl",
   }
@@ -16,6 +17,10 @@ vim.lsp.config("lean --server", {
   filetypes = { "lean" },
   cmd = { "lean", "--server" },
 })
+vim.lsp.config("lyr lsp", {
+  filetypes = { "lyren" },
+  cmd = { "lyr", "lsp" },
+})
 vim.lsp.config("tinymist", {
   filetypes = { "typst" },
   cmd = { "tinymist" },
@@ -24,6 +29,7 @@ vim.lsp.config("tinymist", {
 local FiletypesNeedingUnicodeAbbreviations = {
   "agda",
   "lean",
+  "lyren",
 }
 
 ---@return boolean
@@ -429,6 +435,9 @@ require("lazy").setup({
         },
         {
           lspconfigname = "lua_ls",
+        },
+        {
+          lspconfigname = "lyr lsp";
         },
         {
           lspconfigname = "nixd",

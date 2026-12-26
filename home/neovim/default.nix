@@ -99,9 +99,7 @@ let
     rust-analyzer
     vtsls
     tinymist
-  ]) ++ [
-    ag2o
-  ];
+  ]);
   nvimTreesitter = (pkgs.vimPlugins.nvim-treesitter.withPlugins (
     nt: (with nt; [
       agda
